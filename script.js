@@ -5,7 +5,7 @@
 // ==========================================
 
 // BACKEND CONFIGURATION
-const API_URL = "https://YOUR-RENDER-BACKEND-URL";
+const API_URL ="https://cybernexh.onrender.com";
 
 // ==========================================
 // AUTHENTICATION SYSTEM
