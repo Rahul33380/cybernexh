@@ -14,10 +14,11 @@ from fastapi import (
     FastAPI, HTTPException, Query, Depends, Header
 )
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
+from pydantic import BaseModel,Field
 
 from cryptography import x509
 from cryptography.x509.oid import ExtensionOID, NameOID
+from openai import AsyncOpenAI
 
 app = FastAPI(
     title="CYBERNEX Security API",
@@ -36,6 +37,13 @@ app.add_middleware(
 
 ACCESS_CODE = os.getenv("CYBERNEX_ACCESS_CODE")
 TOKEN_SECRET = os.getenv("CYBERNEX_TOKEN_SECRET")
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
+OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-5.5")
+
+ai_client = (
+    AsyncOpenAI(api_key=OPENAI_API_KEY)
+    if OPENAI_API_KEY else None
+)
 
 TOKEN_LIFETIME = 12 * 60 * 60
 
@@ -284,3 +292,86 @@ def inspect_tls(
         status_code=502,
         detail=f"TLS inspection failed: {last_error}"
     )
+# ==========================================
+# CYBERNEX AI SECURITY COPILOT
+# ==========================================
+
+class AIChatRequest(BaseModel):
+    message: str = Field(min_length=1, max_length=6000)
+    history: list[dict] = Field(default_factory=list, max_length=12)
+
+
+@app.post("/api/assistant")
+async def ai_assistant(
+    data: AIChatRequest,
+    user=Depends(require_login)
+):
+    if not ai_client:
+        raise HTTPException(
+            status_code=503,
+            detail="AI service is not configured."
+        )
+
+    instructions = """
+    You are CYBERNEX AI SECURITY COPILOT.
+
+    You are an expert cybersecurity assistant.
+
+    Help users with:
+    - Cybersecurity education
+    - Phishing detection and prevention
+    - Network security
+    - Website security
+    - TLS and SSL certificates
+    - Vulnerability explanations
+    - Malware awareness
+    - Incident response
+    - Secure coding
+    - Security report writing
+
+    Give clear, accurate, step-by-step explanations.
+
+    Only provide cybersecurity guidance for authorized
+    and defensive purposes.
+
+    Never claim that you performed a scan unless actual
+    scan results were provided.
+    """
+
+    conversation = []
+
+    for item in data.history:
+        if (
+            item.get("role") in ("user", "assistant")
+            and isinstance(item.get("content"), str)
+        ):
+            conversation.append({
+                "role": item["role"],
+                "content": item["content"][:6000]
+            })
+
+    conversation.append({
+        "role": "user",
+        "content": data.message
+    })
+
+    try:
+        response = await ai_client.responses.create(
+            model=OPENAI_MODEL,
+            instructions=instructions,
+            input=conversation,
+            max_output_tokens=1500
+        )
+
+        return {
+            "success": True,
+            "assistant": "CYBERNEX AI",
+            "response": response.output_text,
+            "model": OPENAI_MODEL
+        }
+
+    except Exception:
+        raise HTTPException(
+            status_code=502,
+            detail="AI service is temporarily unavailable."
+        )
