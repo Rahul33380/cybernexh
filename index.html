@@ -1,0 +1,231 @@
+<!DOCTYPE html><html lang="en"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>CYBERNEX 2.0 | Cybersecurity Platform</title>
+
+<link rel="stylesheet" href="style.css">
+
+</head><body><header><div class="brand">CYBER<span>NEX</span> 2.0</div>
+
+<nav>
+    <button class="active" onclick="showPage('overview',this)">Overview</button>
+    <button onclick="showPage('website',this)">Website Checker</button>
+    <button onclick="showPage('phishing',this)">Phishing Detector</button>
+    <button onclick="showPage('ip',this)">IP Intelligence</button>
+    <button onclick="showPage('password',this)">Password Checker</button>
+    <button onclick="showPage('subdomain',this)">Subdomain Discovery</button>
+    <button onclick="showPage('assistant',this)">AI Assistant</button>
+    <button onclick="showPage('history',this)">History</button>
+</nav>
+
+</header><main><section id="overview" class="page active">
+
+    <h1>Cybersecurity Dashboard</h1>
+
+    <p class="subtitle">
+        Welcome to CYBERNEX Security Intelligence Platform.
+    </p>
+
+    <div class="panel">
+
+        <h2>Start Security Analysis</h2>
+
+        <input id="quick" placeholder="Enter domain, URL or IP address">
+
+        <button class="action" onclick="quickScan()">
+            Analyse Target →
+        </button>
+
+    </div>
+
+    <div class="cards">
+
+        <div class="card">
+            <p>Total Checks</p>
+            <h2 id="total">0</h2>
+        </div>
+
+        <div class="card">
+            <p>DNS Scanner</p>
+            <h2>Ready</h2>
+        </div>
+
+        <div class="card">
+            <p>URL Detector</p>
+            <h2>Ready</h2>
+        </div>
+
+        <div class="card">
+            <p>IP Intelligence</p>
+            <h2>Ready</h2>
+        </div>
+
+    </div>
+
+    <div class="panel">
+        <h2>Recent Activity</h2>
+        <div id="recent" class="muted">No activity yet.</div>
+    </div>
+
+</section>
+
+
+<section id="website" class="page">
+
+    <h1>Website Checker</h1>
+
+    <p class="subtitle">Check DNS and TLS security information.</p>
+
+    <div class="panel">
+
+        <input id="domain" placeholder="example.com">
+
+        <button class="action" onclick="checkWebsite()">
+            Check Website
+        </button>
+
+        <div id="websiteResult"></div>
+
+    </div>
+
+</section>
+
+
+<section id="phishing" class="page">
+
+    <h1>Phishing Detector</h1>
+
+    <p class="subtitle">Identify common suspicious URL patterns.</p>
+
+    <div class="panel">
+
+        <input id="url" placeholder="https://example.com/login">
+
+        <button class="action" onclick="checkPhishing()">
+            Analyze URL
+        </button>
+
+        <div id="phishingResult"></div>
+
+    </div>
+
+</section>
+
+
+<section id="ip" class="page">
+
+    <h1>IP Intelligence</h1>
+
+    <p class="subtitle">Retrieve public IP information.</p>
+
+    <div class="panel">
+
+        <input id="ipAddress" placeholder="8.8.8.8">
+
+        <button class="action" onclick="checkIP()">
+            Lookup IP
+        </button>
+
+        <div id="ipResult"></div>
+
+    </div>
+
+</section>
+
+
+<section id="password" class="page">
+
+    <h1>Password Strength Checker</h1>
+
+    <div class="panel">
+
+        <input id="password" type="password"
+            placeholder="Enter a sample password">
+
+        <button class="action" onclick="checkPassword()">
+            Check Strength
+        </button>
+
+        <div class="bar">
+            <span id="strengthBar"></span>
+        </div>
+
+        <h2 id="strengthText">Waiting for input</h2>
+
+        <p id="passwordAdvice" class="muted"></p>
+
+        <p class="muted">
+            Use a made-up password. Never enter a real password.
+        </p>
+
+    </div>
+
+</section>
+
+
+<section id="subdomain" class="page">
+
+    <h1>Subdomain Discovery</h1>
+
+    <p class="subtitle">
+        Discover hostnames from public certificate records.
+    </p>
+
+    <div class="panel">
+
+        <input id="subdomainInput" placeholder="example.com">
+
+        <button class="action" onclick="findSubdomains()">
+            Discover Subdomains
+        </button>
+
+        <div id="subdomainResult"></div>
+
+    </div>
+
+</section>
+
+
+<section id="assistant" class="page">
+
+    <h1>Security Assistant</h1>
+
+    <div class="panel">
+
+        <p class="subtitle">
+            Ask questions about cybersecurity.
+        </p>
+
+        <input id="question"
+            placeholder="How can I protect my website?">
+
+        <button class="action" onclick="askAssistant()">
+            Ask Assistant
+        </button>
+
+        <div class="result" id="answer">
+            Your security assistant is ready.
+        </div>
+
+    </div>
+
+</section>
+
+
+<section id="history" class="page">
+
+    <h1>Scan History</h1>
+
+    <div class="panel">
+
+        <button class="action" onclick="clearHistory()">
+            Clear History
+        </button>
+
+        <div id="historyResult"></div>
+
+    </div>
+
+</section>
+
+</main><script src="script.js"></script></body>
+</html>
