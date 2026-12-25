@@ -1,117 +1,259 @@
+
+"use strict";
+
 /* =========================================
-   CYBERNEX 2.0 - MAIN JAVASCRIPT
+   CYBERNEX 2.0
+   AUTHENTICATION + SECURITY DASHBOARD
 ========================================= */
 
-// Backend URL
+// =========================================
+// BACKEND CONFIGURATION
+// =========================================
+
 const API_BASE_URL = "http://127.0.0.1:8000";
 
-// Configure these paths to match your FastAPI routes.
-// Leave as null until you confirm the routes.
 const API_ENDPOINTS = {
-    website: null,
-    phishing: null,
-    ip: null,
-    subdomains: null
+    login: "/api/login",
+    website: "/api/tls"
 };
+
+let authToken = sessionStorage.getItem("cybernex_token");
+
+
+// =========================================
+// DOM HELPERS
+// =========================================
+
+function getElement(id) {
+    return document.getElementById(id);
+}
+
+function showResult(id, message) {
+    const element = getElement(id);
+
+    if (!element) return;
+
+    element.textContent = String(message);
+}
+
+function setButtonLoading(button, loading, originalText) {
+    if (!button) return;
+
+    button.disabled = loading;
+    button.textContent = loading ? "PLEASE WAIT..." : originalText;
+}
+
+
+// =========================================
+// BACKEND REQUEST
+// =========================================
+
+async function callBackend(endpoint, options = {}) {
+
+    const headers = {
+        ...(options.headers || {})
+    };
+
+    if (options.body) {
+        headers["Content-Type"] = "application/json";
+    }
+
+    if (authToken && options.auth !== false) {
+        headers.Authorization = `Bearer ${authToken}`;
+    }
+
+    let response;
+
+    try {
+        response = await fetch(API_BASE_URL + endpoint, {
+            method: options.method || "GET",
+            headers,
+            body: options.body
+        });
+    } catch (error) {
+        throw new Error(
+            "Cannot connect to CYBERNEX backend. Check that the FastAPI server is running."
+        );
+    }
+
+    let data = {};
+
+    try {
+        data = await response.json();
+    } catch {
+        data = {};
+    }
+
+    if (!response.ok) {
+
+        if (response.status === 401 && options.auth !== false) {
+            logout("Your session expired. Please log in again.");
+        }
+
+        throw new Error(
+            data.detail || `Server error (${response.status})`
+        );
+    }
+
+    return data;
+}
+
 
 // =========================================
 // LOGIN
 // =========================================
 
-function login(event) {
-    if (event) event.preventDefault();
+async function login(event) {
 
-    const loginScreen = document.getElementById("loginScreen");
-    const app = document.getElementById("app");
+    event.preventDefault();
 
-    if (loginScreen) loginScreen.style.display = "none";
-    if (app) app.style.display = "flex";
+    const accessCode = getElement("accessCode").value.trim();
+    const button = getElement("loginButton");
 
-    localStorage.setItem("cybernex_logged_in", "true");
-
-    showPage("overview");
-
-    return false;
-}
-
-function logout() {
-    localStorage.removeItem("cybernex_logged_in");
-
-    const loginScreen = document.getElementById("loginScreen");
-    const app = document.getElementById("app");
-
-    if (app) app.style.display = "none";
-    if (loginScreen) loginScreen.style.display = "flex";
-}
-
-// Restore demo session
-document.addEventListener("DOMContentLoaded", () => {
-    const loggedIn =
-        localStorage.getItem("cybernex_logged_in") === "true";
-
-    const loginScreen = document.getElementById("loginScreen");
-    const app = document.getElementById("app");
-
-    if (loggedIn) {
-        if (loginScreen) loginScreen.style.display = "none";
-        if (app) app.style.display = "flex";
-    } else {
-        if (loginScreen) loginScreen.style.display = "flex";
-        if (app) app.style.display = "none";
+    if (!accessCode) {
+        showResult("loginMessage", "Enter your access code.");
+        return;
     }
 
+    setButtonLoading(button, true, "ACCESS DASHBOARD →");
+    showResult("loginMessage", "");
+
+    try {
+
+        const result = await callBackend(
+            API_ENDPOINTS.login,
+            {
+                method: "POST",
+                auth: false,
+                body: JSON.stringify({
+                    access_code: accessCode
+                })
+            }
+        );
+
+        if (!result.access_token || !result.expires_in) {
+            throw new Error("Invalid authentication response from server.");
+        }
+
+        authToken = result.access_token;
+
+        sessionStorage.setItem("cybernex_token", authToken);
+
+        sessionStorage.setItem(
+            "cybernex_expiry",
+            String(Date.now() + result.expires_in * 1000)
+        );
+
+        getElement("accessCode").value = "";
+
+        openDashboard();
+
+    } catch (error) {
+
+        showResult("loginMessage", error.message);
+
+    } finally {
+
+        setButtonLoading(button, false, "ACCESS DASHBOARD →");
+    }
+}
+
+
+// =========================================
+// SESSION
+// =========================================
+
+function isSessionValid() {
+
+    const expiry = Number(
+        sessionStorage.getItem("cybernex_expiry")
+    );
+
+    return Boolean(
+        authToken &&
+        expiry &&
+        Date.now() < expiry
+    );
+}
+
+function openDashboard() {
+
+    const loginScreen = getElement("loginScreen");
+    const appShell = getElement("appShell");
+
+    loginScreen.style.display = "none";
+    appShell.hidden = false;
+
+    showPage("overview");
     updateDashboard();
-});
+}
+
+function logout(message = "You have been logged out.") {
+
+    authToken = null;
+
+    sessionStorage.removeItem("cybernex_token");
+    sessionStorage.removeItem("cybernex_expiry");
+
+    getElement("appShell").hidden = true;
+
+    getElement("loginScreen").style.display = "flex";
+
+    showResult("loginMessage", message);
+}
+
 
 // =========================================
 // PAGE NAVIGATION
 // =========================================
 
-function showPage(page, button) {
-    document.querySelectorAll(".page").forEach(section => {
-        section.style.display = "none";
+function showPage(pageId) {
+
+    document.querySelectorAll(".page").forEach(page => {
+        page.classList.remove("active");
     });
 
-    const selectedPage = document.getElementById(page);
+    const selected = getElement(pageId);
 
-    if (selectedPage) {
-        selectedPage.style.display = "block";
-    }
+    if (!selected) return;
 
-    document.querySelectorAll(".nav-item").forEach(item => {
-        item.classList.remove("active");
+    selected.classList.add("active");
+
+    document.querySelectorAll(".sidebar-nav button").forEach(button => {
+        button.classList.toggle(
+            "active",
+            button.dataset.page === pageId
+        );
     });
 
-    if (button) {
-        button.classList.add("active");
-    }
-
-    const title = document.getElementById("pageTitle");
-
-    if (title) {
-        title.textContent =
-            page.charAt(0).toUpperCase() + page.slice(1);
+    if (pageId === "history") {
+        updateDashboard();
     }
 }
 
+
 // =========================================
-// SAFE RESULT DISPLAY
+// VALIDATION
 // =========================================
-
-function displayResult(elementId, message) {
-    const element = document.getElementById(elementId);
-
-    if (!element) return;
-
-    element.textContent = message;
-    element.style.display = "block";
-}
 
 function isValidDomain(domain) {
-    return /^(?=.{1,253}$)(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,}$/.test(domain);
+
+    if (!domain || domain.length > 253) return false;
+
+    const labels = domain.split(".");
+
+    if (labels.length < 2) return false;
+
+    return labels.every(label =>
+        label.length > 0 &&
+        label.length <= 63 &&
+        /^[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?$/.test(label)
+    ) &&
+    /^[a-zA-Z]{2,63}$/.test(labels[labels.length - 1]);
 }
 
-function isValidIP(ip) {
+function isValidIPv4(ip) {
+
     const parts = ip.split(".");
 
     return parts.length === 4 &&
@@ -122,455 +264,569 @@ function isValidIP(ip) {
         );
 }
 
-function getValidURL(value) {
+function parseWebsite(value) {
+
+    let url;
+
     try {
-        const url = new URL(value);
-
-        if (!["http:", "https:"].includes(url.protocol)) {
-            return null;
-        }
-
-        return url;
+        url = new URL(
+            value.includes("://") ? value : "https://" + value
+        );
     } catch {
         return null;
     }
-}
 
-// =========================================
-// BACKEND REQUEST
-// =========================================
-
-async function callBackend(endpoint, data) {
-    if (!endpoint) {
-        throw new Error(
-            "Backend endpoint is not configured. " +
-            "Please connect the correct FastAPI route."
-        );
+    if (!["http:", "https:"].includes(url.protocol)) {
+        return null;
     }
 
-    const response = await fetch(
-        API_BASE_URL + endpoint,
-        {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify(data)
-        }
-    );
-
-    if (!response.ok) {
-        throw new Error("Backend error: " + response.status);
+    if (url.username || url.password) {
+        return null;
     }
 
-    return await response.json();
+    if (!isValidDomain(url.hostname)) {
+        return null;
+    }
+
+    return url;
 }
 
+
 // =========================================
-// WEBSITE SECURITY CHECKER
+// WEBSITE TLS INSPECTION
 // =========================================
 
 async function checkWebsite() {
-    const input = document.getElementById("domain");
 
-    if (!input) return;
+    const input = getElement("domain");
+    const button = getElement("websiteButton");
 
-    const domain = input.value.trim();
+    const url = parseWebsite(input.value.trim());
 
-    if (!isValidDomain(domain)) {
-        displayResult(
+    if (!url) {
+        showResult(
             "websiteResult",
-            "Please enter a valid domain name."
+            "Enter a valid public domain, such as example.com."
         );
         return;
     }
 
-    displayResult("websiteResult", "Checking website security...");
+    const domain = url.hostname;
+
+    setButtonLoading(button, true, "START SECURITY SCAN →");
+
+    showResult(
+        "websiteResult",
+        "Connecting to the CYBERNEX TLS inspection service..."
+    );
 
     try {
+
         const result = await callBackend(
-            API_ENDPOINTS.website,
-            { domain: domain }
+            API_ENDPOINTS.website +
+            "?host=" + encodeURIComponent(domain)
         );
 
-        displayResult(
-            "websiteResult",
-            JSON.stringify(result, null, 2)
-        );
+        const report = [
+            "CYBERNEX 2.0 - TLS CERTIFICATE REPORT",
+            "======================================",
+            "",
+            `Domain: ${result.domain}`,
+            `TLS Version: ${result.tls_version}`,
+            `Certificate Status: ${result.certificate_status}`,
+            `Certificate Valid: ${result.certificate_valid}`,
+            `Hostname Valid: ${result.hostname_valid}`,
+            `Issuer: ${result.issuer}`,
+            `Subject: ${result.subject}`,
+            `Issued At: ${result.issued_at}`,
+            `Expires At: ${result.expires_at}`,
+            `Days Remaining: ${result.days_remaining}`,
+            `Checked IP: ${result.checked_ip}`,
+            "",
+            "SUBJECT ALTERNATIVE NAMES:",
+            ...(result.subject_alt_names || []),
+            "",
+            "Inspection completed."
+        ].join("\n");
 
-        saveHistory("Website Check", domain, "Completed");
+        showResult("websiteResult", report);
+
+        saveHistory(
+            "TLS Certificate Inspection",
+            domain,
+            result.certificate_status
+        );
 
     } catch (error) {
-        displayResult(
+
+        showResult(
             "websiteResult",
-            "Website check could not complete.\n" + error.message
+            "TLS INSPECTION FAILED\n\n" + error.message
         );
+
+    } finally {
+
+        setButtonLoading(button, false, "START SECURITY SCAN →");
     }
 }
 
+
 // =========================================
-// PHISHING URL DETECTOR
+// PHISHING DETECTOR
+// LOCAL HEURISTIC ANALYSIS
 // =========================================
 
-async function checkPhishing() {
-    const input = document.getElementById("url");
+function checkPhishing() {
 
-    if (!input) return;
-
-    const value = input.value.trim();
-    const url = getValidURL(value);
+    const value = getElement("url").value.trim();
+    const url = parseWebsite(value);
 
     if (!url) {
-        displayResult(
+        showResult(
             "phishingResult",
-            "Please enter a valid HTTP or HTTPS URL."
+            "Enter a valid public website URL or domain."
         );
         return;
     }
 
-    displayResult("phishingResult", "Analyzing URL...");
+    const hostname = url.hostname.toLowerCase();
+    const warnings = [];
 
     const suspiciousWords = [
         "login",
         "verify",
         "update",
-        "secure",
         "account",
         "free",
         "gift",
-        "password"
+        "password",
+        "wallet",
+        "confirm",
+        "secure"
     ];
 
-    const hostname = url.hostname.toLowerCase();
-
-    const suspicious = suspiciousWords.filter(word =>
+    const matchedWords = suspiciousWords.filter(word =>
         url.href.toLowerCase().includes(word)
     );
-
-    const warnings = [];
 
     if (url.protocol !== "https:") {
         warnings.push("The URL does not use HTTPS.");
     }
 
     if (hostname.includes("xn--")) {
-        warnings.push("The domain uses encoded characters.");
+        warnings.push("The hostname contains internationalized encoded characters.");
     }
 
-    if (url.hostname.split(".").length > 4) {
-        warnings.push("The URL has an unusually deep subdomain.");
+    if (hostname.split(".").length > 4) {
+        warnings.push("The hostname has an unusually deep subdomain structure.");
     }
 
-    if (suspicious.length > 0) {
+    if (/^\d{1,3}(\.\d{1,3}){3}$/.test(hostname)) {
+        warnings.push("The URL uses an IP address instead of a domain name.");
+    }
+
+    if (url.hostname.length > 60) {
+        warnings.push("The hostname is unusually long.");
+    }
+
+    if (url.href.length > 200) {
+        warnings.push("The complete URL is unusually long.");
+    }
+
+    if (matchedWords.length) {
         warnings.push(
-            "Suspicious keywords found: " + suspicious.join(", ")
+            "Sensitive keywords detected: " + matchedWords.join(", ")
         );
     }
 
-    try {
-        if (API_ENDPOINTS.phishing) {
-            const result = await callBackend(
-                API_ENDPOINTS.phishing,
-                { url: value }
-            );
+    const report = [
+        "CYBERNEX URL HEURISTIC REPORT",
+        "=============================",
+        "",
+        `URL: ${url.href}`,
+        `Domain: ${hostname}`,
+        `Protocol: ${url.protocol}`,
+        `Warnings: ${warnings.length}`,
+        "",
+        warnings.length
+            ? warnings.map((warning, index) =>
+                `${index + 1}. ${warning}`
+            ).join("\n")
+            : "No basic suspicious patterns detected.",
+        "",
+        "Assessment: " +
+        (warnings.length ? "Review recommended" : "No basic warning signs"),
+        "",
+        "LIMITATION:",
+        "This local heuristic does not check threat intelligence feeds,",
+        "malware databases or website content. It cannot certify a URL as safe."
+    ].join("\n");
 
-            displayResult(
-                "phishingResult",
-                JSON.stringify(result, null, 2)
-            );
-        } else {
-            const message = warnings.length
-                ? "Potential warning signs:\n" + warnings.join("\n")
-                : "No basic warning signs detected. This does not prove the URL is safe.";
+    showResult("phishingResult", report);
 
-            displayResult("phishingResult", message);
-        }
-
-        saveHistory("Phishing Check", hostname, "Analyzed");
-
-    } catch (error) {
-        displayResult("phishingResult", error.message);
-    }
+    saveHistory(
+        "Phishing Heuristic Analysis",
+        hostname,
+        warnings.length ? "Warnings found" : "No basic warnings"
+    );
 }
 
+
 // =========================================
-// IP INTELLIGENCE
+// IP ANALYZER
+// FORMAT VALIDATION ONLY
 // =========================================
 
-async function checkIP() {
-    const input = document.getElementById("ipAddress");
+function checkIP() {
 
-    if (!input) return;
+    const ip = getElement("ipAddress").value.trim();
 
-    const ip = input.value.trim();
-
-    if (!isValidIP(ip)) {
-        displayResult(
+    if (!isValidIPv4(ip)) {
+        showResult(
             "ipResult",
-            "Please enter a valid IPv4 address."
+            "Invalid IPv4 address. Example: 8.8.8.8"
         );
         return;
     }
 
-    displayResult("ipResult", "Checking IP information...");
+    const octets = ip.split(".").map(Number);
 
-    try {
-        const result = await callBackend(
-            API_ENDPOINTS.ip,
-            { ip: ip }
-        );
+    let classification = "Public or reserved address; further checks required.";
 
-        displayResult(
-            "ipResult",
-            JSON.stringify(result, null, 2)
-        );
-
-        saveHistory("IP Intelligence", ip, "Completed");
-
-    } catch (error) {
-        displayResult(
-            "ipResult",
-            "IP lookup could not complete.\n" + error.message
-        );
+    if (octets[0] === 10) {
+        classification = "Private IPv4 range (10.0.0.0/8).";
+    } else if (octets[0] === 127) {
+        classification = "Loopback range.";
+    } else if (octets[0] === 192 && octets[1] === 168) {
+        classification = "Private IPv4 range (192.168.0.0/16).";
+    } else if (
+        octets[0] === 172 &&
+        octets[1] >= 16 &&
+        octets[1] <= 31
+    ) {
+        classification = "Private IPv4 range (172.16.0.0/12).";
+    } else if (octets[0] === 169 && octets[1] === 254) {
+        classification = "Link-local IPv4 range.";
     }
+
+    showResult(
+        "ipResult",
+        [
+            "CYBERNEX IPv4 FORMAT REPORT",
+            "===========================",
+            `Address: ${ip}`,
+            "Format: Valid IPv4",
+            `Basic classification: ${classification}`,
+            "",
+            "IP geolocation and reputation lookup are not connected."
+        ].join("\n")
+    );
+
+    saveHistory("IPv4 Validation", ip, "Format valid");
 }
+
 
 // =========================================
 // PASSWORD STRENGTH CHECKER
+// LOCAL ONLY
 // =========================================
 
 function checkPassword() {
-    const input = document.getElementById("password");
 
-    if (!input) return;
+    const password = getElement("password").value;
 
-    const password = input.value;
+    const bar = getElement("strengthBar");
+    const strengthText = getElement("strengthText");
+    const advice = getElement("passwordAdvice");
+
+    if (!password) {
+        bar.style.width = "0%";
+        bar.style.background = "var(--red)";
+        strengthText.textContent = "Waiting for input";
+        advice.textContent = "Enter a sample password.";
+        return;
+    }
 
     let score = 0;
-    const advice = [];
+    const suggestions = [];
 
     if (password.length >= 8) score++;
-    else advice.push("Use at least 8 characters.");
+    else suggestions.push("Use at least 8 characters.");
 
     if (password.length >= 12) score++;
-
-    if (/[A-Z]/.test(password)) score++;
-    else advice.push("Add an uppercase letter.");
+    else suggestions.push("Consider 12 or more characters.");
 
     if (/[a-z]/.test(password)) score++;
-    else advice.push("Add a lowercase letter.");
+    else suggestions.push("Add lowercase letters.");
+
+    if (/[A-Z]/.test(password)) score++;
+    else suggestions.push("Add uppercase letters.");
 
     if (/[0-9]/.test(password)) score++;
-    else advice.push("Add a number.");
+    else suggestions.push("Add numbers.");
 
     if (/[^A-Za-z0-9]/.test(password)) score++;
-    else advice.push("Add a special character.");
+    else suggestions.push("Consider special characters.");
 
-    let strength = "Weak";
+    let strength;
+    let color;
 
-    if (score >= 6) {
-        strength = "Strong";
-    } else if (score >= 4) {
-        strength = "Medium";
+    if (score <= 2) {
+        strength = "Weak";
+        color = "var(--red)";
+    } else if (score <= 4) {
+        strength = "Moderate";
+        color = "var(--yellow)";
+    } else {
+        strength = "Strong characteristics";
+        color = "var(--green)";
     }
 
-    const bar = document.getElementById("strengthBar");
-    const text = document.getElementById("strengthText");
-    const adviceElement = document.getElementById("passwordAdvice");
+    bar.style.width = `${(score / 6) * 100}%`;
+    bar.style.background = color;
 
-    if (bar) {
-        bar.style.width = (score / 6 * 100) + "%";
-    }
+    strengthText.textContent = `Password: ${strength}`;
 
-    if (text) {
-        text.textContent = "Password Strength: " + strength;
-    }
+    advice.textContent = suggestions.length
+        ? suggestions.join(" ")
+        : "Good complexity characteristics. Use a unique password or passphrase.";
 
-    if (adviceElement) {
-        adviceElement.textContent = advice.length
-            ? advice.join(" ")
-            : "Good password characteristics. Consider using a unique passphrase.";
-    }
-
-    // Passwords are never sent to the backend or saved in history.
+    // Never send passwords to the server.
+    // Never save passwords in history.
 }
 
+
 // =========================================
-// SUBDOMAIN DISCOVERY
+// SUBDOMAIN DOMAIN VALIDATION
 // =========================================
 
-async function findSubdomains() {
-    const input = document.getElementById("subdomainInput");
+function findSubdomains() {
 
-    if (!input) return;
-
-    const domain = input.value.trim();
+    const domain = getElement("subdomainInput").value.trim();
 
     if (!isValidDomain(domain)) {
-        displayResult(
+        showResult(
             "subdomainResult",
-            "Please enter a valid domain."
+            "Enter a valid parent domain, such as example.com."
         );
         return;
     }
 
-    displayResult(
+    showResult(
         "subdomainResult",
-        "Starting authorized subdomain discovery..."
+        [
+            "DOMAIN FORMAT VALIDATION",
+            "=========================",
+            `Domain: ${domain}`,
+            "Format: Valid",
+            "",
+            "Automated subdomain enumeration is not implemented",
+            "in the current backend. No subdomains have been discovered."
+        ].join("\n")
     );
-
-    try {
-        const result = await callBackend(
-            API_ENDPOINTS.subdomains,
-            { domain: domain }
-        );
-
-        displayResult(
-            "subdomainResult",
-            JSON.stringify(result, null, 2)
-        );
-
-        saveHistory("Subdomain Discovery", domain, "Completed");
-
-    } catch (error) {
-        displayResult(
-            "subdomainResult",
-            "Discovery could not complete.\n" + error.message
-        );
-    }
 }
 
+
 // =========================================
-// AI ASSISTANT
+// OFFLINE CYBER ASSISTANT
 // =========================================
 
 function askAssistant() {
-    const input = document.getElementById("question");
 
-    if (!input) return;
-
-    const question = input.value.trim();
+    const question = getElement("question").value.trim();
 
     if (!question) {
-        displayResult(
-            "answer",
-            "Please enter a cybersecurity question."
-        );
+        showResult("answer", "Enter a cybersecurity question.");
         return;
     }
 
     const q = question.toLowerCase();
 
     let response =
-        "I can help explain cybersecurity concepts, safe testing, " +
-        "website security, phishing awareness and defensive practices.";
+        "CYBERNEX offline assistant provides basic cybersecurity explanations. Try asking about phishing, passwords, TLS, IP addresses or subdomains.";
 
     if (q.includes("phishing")) {
         response =
-            "Phishing is a social engineering attack that tricks people " +
-            "into revealing sensitive information. Check the sender, " +
-            "inspect links carefully and avoid entering passwords on " +
-            "untrusted websites.";
+            "Phishing is a social engineering attack that attempts to trick people into revealing sensitive information. Verify domains, avoid unexpected links and use multi-factor authentication.";
     } else if (q.includes("password")) {
         response =
-            "Use long, unique passwords for every account. " +
-            "A password manager and multi-factor authentication " +
-            "can improve account security.";
+            "Use long, unique passwords or passphrases. Store them in a trusted password manager and enable multi-factor authentication.";
     } else if (q.includes("tls") || q.includes("ssl")) {
         response =
-            "TLS protects data transferred between a client and server. " +
-            "Use a valid certificate, modern TLS versions and secure " +
-            "server configuration.";
+            "TLS protects data exchanged between a client and server. Certificate validation helps verify the server's identity. Use modern TLS configurations.";
     } else if (q.includes("ip")) {
         response =
-            "An IP address identifies a device or network interface. " +
-            "IP intelligence can provide information such as network " +
-            "ownership and approximate geographic location.";
+            "An IP address identifies a network interface. Public IP geolocation is approximate and does not reveal a person's exact location.";
     } else if (q.includes("subdomain")) {
         response =
-            "Subdomains are additional hostnames under a domain. " +
-            "Discover and assess only domains you own or are authorized " +
-            "to test.";
+            "A subdomain is a hostname under a parent domain. Authorized discovery can use DNS records and certificate transparency information.";
+    } else if (q.includes("website")) {
+        response =
+            "Protect websites using HTTPS, secure authentication, input validation, security headers, software updates and reliable backups.";
     }
 
-    displayResult("answer", response);
+    showResult("answer", response);
+
+    saveHistory(
+        "Offline Assistant",
+        question.substring(0, 80),
+        "Answered"
+    );
 }
 
+
 // =========================================
-// SCAN HISTORY
+// HISTORY
 // =========================================
 
 function getHistory() {
+
     try {
-        return JSON.parse(
+        const history = JSON.parse(
             localStorage.getItem("cybernex_history") || "[]"
         );
+
+        return Array.isArray(history) ? history : [];
+
     } catch {
         return [];
     }
 }
 
 function saveHistory(type, target, status) {
+
     const history = getHistory();
 
     history.unshift({
-        type: type,
-        target: target,
-        status: status,
+        type,
+        target,
+        status,
         date: new Date().toLocaleString()
     });
 
-    localStorage.setItem(
-        "cybernex_history",
-        JSON.stringify(history.slice(0, 50))
-    );
+    try {
+        localStorage.setItem(
+            "cybernex_history",
+            JSON.stringify(history.slice(0, 50))
+        );
+    } catch (error) {
+        console.error("Could not save history:", error);
+    }
 
     updateDashboard();
 }
 
 function clearHistory() {
-    localStorage.removeItem("cybernex_history");
 
-    displayResult("historyResult", "Scan history cleared.");
+    const confirmed = window.confirm(
+        "Are you sure you want to clear all CYBERNEX activity history?"
+    );
+
+    if (!confirmed) return;
+
+    localStorage.removeItem("cybernex_history");
 
     updateDashboard();
 }
 
 function updateDashboard() {
+
     const history = getHistory();
 
-    const total = document.getElementById("total");
-    const recent = document.getElementById("recent");
+    const total = getElement("total");
+    const recent = getElement("recent");
+    const historyResult = getElement("historyResult");
 
     if (total) {
         total.textContent = history.length;
     }
 
     if (recent) {
+
         recent.textContent = history.length
-            ? history[0].type + " - " + history[0].target
-            : "No recent activity";
+            ? `${history[0].date} | ${history[0].type} | ${history[0].target}`
+            : "No activity recorded yet.";
     }
 
-    const historyElement = document.getElementById("historyResult");
+    if (historyResult) {
 
-    if (historyElement && history.length) {
-        historyElement.textContent = history.map(item =>
-            `${item.date} | ${item.type} | ${item.target} | ${item.status}`
-        ).join("\n");
+        historyResult.textContent = history.length
+            ? history.map((item, index) =>
+                `${index + 1}. ${item.date}\n` +
+                `Type: ${item.type}\n` +
+                `Target: ${item.target}\n` +
+                `Status: ${item.status}`
+            ).join("\n\n")
+            : "No scan history available.";
     }
 }
+
 
 // =========================================
 // QUICK SCAN
 // =========================================
 
 function quickScan() {
+
+    const value = getElement("quick").value.trim();
+    const url = parseWebsite(value);
+
+    if (!url) {
+        alert("Enter a valid domain or website URL.");
+        return;
+    }
+
+    getElement("domain").value = url.hostname;
+
     showPage("website");
 
-    const input = document.getElementById("domain");
-
-    if (input) {
-        input.focus();
-    }
+    checkWebsite();
 }
+
+
+// =========================================
+// EVENT LISTENERS
+// =========================================
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    getElement("loginForm").addEventListener("submit", login);
+
+    getElement("logoutButton").addEventListener("click", () => {
+        logout("You have been logged out.");
+    });
+
+    document.querySelectorAll(".sidebar-nav button").forEach(button => {
+        button.addEventListener("click", () => {
+            showPage(button.dataset.page);
+        });
+    });
+
+    document.querySelectorAll("[data-goto]").forEach(button => {
+        button.addEventListener("click", () => {
+            showPage(button.dataset.goto);
+        });
+    });
+
+    getElement("websiteButton").addEventListener("click", checkWebsite);
+    getElement("quickButton").addEventListener("click", quickScan);
+    getElement("phishingButton").addEventListener("click", checkPhishing);
+    getElement("ipButton").addEventListener("click", checkIP);
+    getElement("password").addEventListener("input", checkPassword);
+    getElement("subdomainButton").addEventListener("click", findSubdomains);
+    getElement("assistantButton").addEventListener("click", askAssistant);
+    getElement("clearHistoryButton").addEventListener("click", clearHistory);
+
+    updateDashboard();
+
+    if (isSessionValid()) {
+        openDashboard();
+    } else {
+        authToken = null;
+        sessionStorage.removeItem("cybernex_token");
+        sessionStorage.removeItem("cybernex_expiry");
+
+        getElement("appShell").hidden = true;
+        getElement("loginScreen").style.display = "flex";
+    }
+});
