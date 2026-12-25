@@ -1,834 +1,498 @@
-<!DOCTYPE html><html lang="en"><head>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#071321">
-<meta name="description" content="CYBERNEX 2.0 Security Intelligence Platform">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#080d18">
+    <meta name="description" content="CYBERNEX 2.0 Cybersecurity Dashboard">
+    <title>CYBERNEX 2.0 | Security Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
 
-<title>CYBERNEX 2.0 | Security Intelligence Platform</title>
+<body>
 
-<link rel="stylesheet" href="style.css">
+    <!-- LOGIN SCREEN -->
+    <section id="loginScreen" class="login-screen">
+        <div class="login-card">
+            <div class="brand-logo">C<span>N</span></div>
 
-</head><body><!-- ================= LOGIN SCREEN ================= --><section id="loginScreen" class="login-screen"><div class="login-box">
+            <p class="eyebrow">SECURITY INTELLIGENCE PLATFORM</p>
+            <h1>CYBER<span>NEX</span></h1>
+            <p class="login-subtitle">Secure access to your cyber dashboard.</p>
 
-    <div class="login-logo">
-        <h1>CYBER<span>NEX</span></h1>
-        <span class="version">VERSION 2.0</span>
-    </div>
+            <form id="loginForm">
+                <label for="accessCode">ACCESS CODE</label>
 
-    <p class="login-subtitle">
-        ADVANCED SECURITY INTELLIGENCE PLATFORM
-    </p>
+                <input
+                    id="accessCode"
+                    type="password"
+                    placeholder="Enter your access code"
+                    autocomplete="current-password"
+                    required
+                >
 
-    <div class="login-divider"></div>
+                <button type="submit" id="loginButton">
+                    ACCESS DASHBOARD →
+                </button>
 
-    <h2>Welcome Back</h2>
+                <p id="loginMessage" class="message" role="alert"></p>
+            </form>
 
-    <p class="muted">
-        Authenticate to access your security dashboard.
-    </p>
-
-    <form onsubmit="login(event)">
-
-        <label for="accessCode">ACCESS CODE</label>
-
-        <input
-            type="password"
-            id="accessCode"
-            placeholder="Enter your private access code"
-            autocomplete="current-password"
-            required
-        >
-
-        <button type="submit" class="action">
-            ACCESS DASHBOARD →
-        </button>
-
-    </form>
-
-    <div id="loginMessage" role="alert"></div>
-
-    <div class="login-footer">
-        <span class="status-dot"></span>
-        SECURE AUTHENTICATION SYSTEM
-    </div>
-
-    <p class="muted">
-        Authorized access only.
-    </p>
-
-</div>
-
-</section><!-- ================= APPLICATION SHELL ================= --><div id="appShell" hidden><!-- HEADER -->
-
-<header class="main-header">
-
-    <div class="brand">
-
-        <span class="brand-icon">◈</span>
-
-        CYBER<span>NEX</span>
-
-        <small>2.0</small>
-
-    </div>
-
-    <div class="header-status">
-
-        <span class="status-dot"></span>
-
-        SYSTEM OPERATIONAL
-
-    </div>
-
-    <div class="header-right">
-
-        <span class="security-label">
-            SECURITY INTELLIGENCE
-        </span>
-
-        <button class="logout-btn" onclick="logout()">
-            LOGOUT ↗
-        </button>
-
-    </div>
-
-</header>
-
-
-<!-- MAIN LAYOUT -->
-
-<div class="dashboard-layout">
-
-
-    <!-- SIDEBAR -->
-
-    <aside class="sidebar">
-
-        <div class="sidebar-heading">
-            MAIN MENU
-        </div>
-
-        <nav class="sidebar-nav" aria-label="Main navigation">
-
-            <button
-                class="active"
-                onclick="showPage('overview',this)"
-            >
-                <span>◫</span>
-                Overview
-            </button>
-
-            <div class="sidebar-heading">
-                SECURITY TOOLS
-            </div>
-
-            <button onclick="showPage('website',this)">
-                <span>◎</span>
-                Website Checker
-            </button>
-
-            <button onclick="showPage('phishing',this)">
-                <span>⌁</span>
-                Phishing Detector
-            </button>
-
-            <button onclick="showPage('ip',this)">
-                <span>◉</span>
-                IP Intelligence
-            </button>
-
-            <button onclick="showPage('password',this)">
-                <span>◇</span>
-                Password Checker
-            </button>
-
-            <button onclick="showPage('subdomain',this)">
-                <span>⌘</span>
-                Subdomain Discovery
-            </button>
-
-            <div class="sidebar-heading">
-                INTELLIGENCE
-            </div>
-
-            <button onclick="showPage('assistant',this)">
-                <span>✧</span>
-                AI Assistant
-            </button>
-
-            <button onclick="showPage('history',this)">
-                <span>◷</span>
-                Scan History
-            </button>
-
-        </nav>
-
-
-        <div class="sidebar-bottom">
-
-            <div class="sidebar-security">
-
+            <div class="login-footer">
                 <span class="status-dot"></span>
+                AUTHENTICATION REQUIRED
+            </div>
+        </div>
+    </section>
 
+
+    <!-- APPLICATION -->
+    <div id="appShell" hidden>
+
+        <!-- HEADER -->
+        <header class="topbar">
+            <div class="brand">
+                <div class="brand-mini">CN</div>
                 <div>
-                    <strong>Protection Active</strong>
-                    <small>Security tools available</small>
+                    <strong>CYBERNEX</strong>
+                    <small>SECURITY PLATFORM 2.0</small>
                 </div>
-
             </div>
 
-            <p>CYBERNEX SECURITY SYSTEM</p>
-
-            <small>BUILD 2.0.0</small>
-
-        </div>
-
-    </aside>
-
-
-    <!-- MAIN CONTENT -->
-
-    <main class="main-content">
-
-
-        <!-- ================= OVERVIEW ================= -->
-
-        <section id="overview" class="page active">
-
-            <div class="page-heading">
-
-                <div>
-
-                    <span class="eyebrow">
-                        SECURITY OPERATIONS / OVERVIEW
-                    </span>
-
-                    <h1>Security Dashboard</h1>
-
-                    <p class="subtitle">
-                        Monitor your security intelligence operations
-                        from one central platform.
-                    </p>
-
-                </div>
-
-                <div class="system-badge">
+            <div class="header-right">
+                <span class="system-status">
                     <span class="status-dot"></span>
                     SYSTEM ONLINE
-                </div>
+                </span>
 
-            </div>
-
-
-            <!-- QUICK SCAN -->
-
-            <div class="hero-panel">
-
-                <div class="hero-content">
-
-                    <span class="eyebrow">
-                        INTELLIGENCE SCANNING
-                    </span>
-
-                    <h2>Analyze Your Digital Environment</h2>
-
-                    <p>
-                        Enter a domain, website URL or IP address
-                        to begin your security analysis.
-                    </p>
-
-                    <div class="quick-scan">
-
-                        <input
-                            type="text"
-                            id="quick"
-                            placeholder="Enter domain, URL or IP address..."
-                        >
-
-                        <button
-                            class="action"
-                            onclick="quickScan()"
-                        >
-                            ANALYZE TARGET →
-                        </button>
-
-                    </div>
-
-                </div>
-
-                <div class="hero-decoration">
-                    ◈
-                </div>
-
-            </div>
-
-
-            <!-- STATISTICS -->
-
-            <div class="section-heading">
-
-                <h2>Security Overview</h2>
-
-                <span>LIVE DASHBOARD</span>
-
-            </div>
-
-
-            <div class="cards">
-
-                <div class="card">
-
-                    <div class="card-icon">◈</div>
-
-                    <p>TOTAL CHECKS</p>
-
-                    <h2 id="total">0</h2>
-
-                    <small>Recorded analyses</small>
-
-                </div>
-
-
-                <div class="card">
-
-                    <div class="card-icon">◎</div>
-
-                    <p>DNS SCANNER</p>
-
-                    <h2>READY</h2>
-
-                    <small>DNS analysis module</small>
-
-                </div>
-
-
-                <div class="card">
-
-                    <div class="card-icon">⌁</div>
-
-                    <p>URL DETECTOR</p>
-
-                    <h2>READY</h2>
-
-                    <small>URL analysis module</small>
-
-                </div>
-
-
-                <div class="card">
-
-                    <div class="card-icon">◉</div>
-
-                    <p>IP INTELLIGENCE</p>
-
-                    <h2>READY</h2>
-
-                    <small>IP lookup module</small>
-
-                </div>
-
-            </div>
-
-
-            <!-- RECENT ACTIVITY -->
-
-            <div class="panel">
-
-                <div class="panel-header">
-
-                    <div>
-                        <h2>Recent Activity</h2>
-                        <p>Latest security analysis operations</p>
-                    </div>
-
-                    <span class="live-label">
-                        ● ACTIVITY
-                    </span>
-
-                </div>
-
-                <div id="recent" class="muted">
-                    No activity yet.
-                </div>
-
-            </div>
-
-
-        </section>
-
-
-
-        <!-- ================= WEBSITE CHECKER ================= -->
-
-        <section id="website" class="page">
-
-            <div class="page-heading">
-
-                <div>
-
-                    <span class="eyebrow">
-                        SECURITY TOOLS / WEBSITE ANALYSIS
-                    </span>
-
-                    <h1>Website Security Checker</h1>
-
-                    <p class="subtitle">
-                        Inspect DNS information and TLS/SSL
-                        certificate security.
-                    </p>
-
-                </div>
-
-            </div>
-
-
-            <div class="panel">
-
-                <div class="tool-icon">◎</div>
-
-                <h2>Website Analysis</h2>
-
-                <p class="muted">
-                    Enter a domain to inspect its security configuration.
-                </p>
-
-                <label for="domain">TARGET DOMAIN</label>
-
-                <input
-                    type="text"
-                    id="domain"
-                    placeholder="example.com"
-                >
-
-                <button
-                    class="action"
-                    onclick="checkWebsite()"
-                >
-                    START SECURITY SCAN →
+                <button class="logout-button" id="logoutButton">
+                    LOG OUT
                 </button>
-
-                <div
-                    id="websiteResult"
-                    class="result"
-                    aria-live="polite"
-                ></div>
-
             </div>
+        </header>
 
-        </section>
 
+        <div class="app-layout">
 
+            <!-- SIDEBAR -->
+            <aside class="sidebar">
+                <p class="nav-heading">MAIN MENU</p>
 
-        <!-- ================= PHISHING DETECTOR ================= -->
+                <nav class="sidebar-nav">
 
-        <section id="phishing" class="page">
-
-            <div class="page-heading">
-
-                <div>
-
-                    <span class="eyebrow">
-                        SECURITY TOOLS / THREAT DETECTION
-                    </span>
-
-                    <h1>Phishing Detector</h1>
-
-                    <p class="subtitle">
-                        Identify suspicious URL patterns and
-                        potential phishing indicators.
-                    </p>
-
-                </div>
-
-            </div>
-
-
-            <div class="panel">
-
-                <div class="tool-icon">⌁</div>
-
-                <h2>URL Threat Analysis</h2>
-
-                <label for="url">TARGET URL</label>
-
-                <input
-                    type="url"
-                    id="url"
-                    placeholder="https://example.com/login"
-                >
-
-                <button
-                    class="action"
-                    onclick="checkPhishing()"
-                >
-                    ANALYZE URL →
-                </button>
-
-                <div
-                    id="phishingResult"
-                    class="result"
-                    aria-live="polite"
-                ></div>
-
-            </div>
-
-        </section>
-
-
-
-        <!-- ================= IP INTELLIGENCE ================= -->
-
-        <section id="ip" class="page">
-
-            <div class="page-heading">
-
-                <div>
-
-                    <span class="eyebrow">
-                        INTELLIGENCE / NETWORK ANALYSIS
-                    </span>
-
-                    <h1>IP Intelligence</h1>
-
-                    <p class="subtitle">
-                        Retrieve public IP address intelligence.
-                    </p>
-
-                </div>
-
-            </div>
-
-
-            <div class="panel">
-
-                <div class="tool-icon">◉</div>
-
-                <h2>IP Address Lookup</h2>
-
-                <label for="ipAddress">IP ADDRESS</label>
-
-                <input
-                    type="text"
-                    id="ipAddress"
-                    placeholder="8.8.8.8"
-                >
-
-                <button
-                    class="action"
-                    onclick="checkIP()"
-                >
-                    LOOKUP IP →
-                </button>
-
-                <div
-                    id="ipResult"
-                    class="result"
-                    aria-live="polite"
-                ></div>
-
-            </div>
-
-        </section>
-
-
-
-        <!-- ================= PASSWORD CHECKER ================= -->
-
-        <section id="password" class="page">
-
-            <div class="page-heading">
-
-                <div>
-
-                    <span class="eyebrow">
-                        SECURITY TOOLS / PASSWORD SECURITY
-                    </span>
-
-                    <h1>Password Strength Analyzer</h1>
-
-                    <p class="subtitle">
-                        Evaluate password complexity and strength.
-                    </p>
-
-                </div>
-
-            </div>
-
-
-            <div class="panel">
-
-                <div class="tool-icon">◇</div>
-
-                <h2>Password Analysis</h2>
-
-                <label for="password">
-                    SAMPLE PASSWORD
-                </label>
-
-                <input
-                    id="password"
-                    type="password"
-                    placeholder="Enter a made-up password"
-                    autocomplete="off"
-                >
-
-                <button
-                    class="action"
-                    onclick="checkPassword()"
-                >
-                    ANALYZE PASSWORD →
-                </button>
-
-
-                <div class="strength-section">
-
-                    <div class="strength-header">
-
-                        <span>STRENGTH LEVEL</span>
-
-                        <span id="strengthText">
-                            Waiting for input
-                        </span>
-
-                    </div>
-
-                    <div class="bar">
-                        <span id="strengthBar"></span>
-                    </div>
-
-                    <p
-                        id="passwordAdvice"
-                        class="muted"
-                    ></p>
-
-                </div>
-
-
-                <div class="security-notice">
-
-                    <strong>SECURITY NOTICE</strong>
-
-                    <p>
-                        Use a made-up password for testing.
-                        Never enter your real passwords.
-                    </p>
-
-                </div>
-
-            </div>
-
-        </section>
-
-
-
-        <!-- ================= SUBDOMAIN DISCOVERY ================= -->
-
-        <section id="subdomain" class="page">
-
-            <div class="page-heading">
-
-                <div>
-
-                    <span class="eyebrow">
-                        RECONNAISSANCE / ASSET DISCOVERY
-                    </span>
-
-                    <h1>Subdomain Discovery</h1>
-
-                    <p class="subtitle">
-                        Discover publicly visible hostnames
-                        from certificate records.
-                    </p>
-
-                </div>
-
-            </div>
-
-
-            <div class="panel">
-
-                <div class="tool-icon">⌘</div>
-
-                <h2>Domain Reconnaissance</h2>
-
-                <label for="subdomainInput">
-                    TARGET DOMAIN
-                </label>
-
-                <input
-                    type="text"
-                    id="subdomainInput"
-                    placeholder="example.com"
-                >
-
-                <button
-                    class="action"
-                    onclick="findSubdomains()"
-                >
-                    DISCOVER SUBDOMAINS →
-                </button>
-
-                <div
-                    id="subdomainResult"
-                    class="result"
-                    aria-live="polite"
-                ></div>
-
-                <div class="security-notice">
-
-                    Only investigate domains you own or
-                    have permission to assess.
-
-                </div>
-
-            </div>
-
-        </section>
-
-
-
-        <!-- ================= AI ASSISTANT ================= -->
-
-        <section id="assistant" class="page">
-
-            <div class="page-heading">
-
-                <div>
-
-                    <span class="eyebrow">
-                        INTELLIGENCE / AI SUPPORT
-                    </span>
-
-                    <h1>Security AI Assistant</h1>
-
-                    <p class="subtitle">
-                        Get assistance with cybersecurity concepts
-                        and defensive security practices.
-                    </p>
-
-                </div>
-
-            </div>
-
-
-            <div class="panel">
-
-                <div class="tool-icon">✧</div>
-
-                <h2>Ask CYBERNEX AI</h2>
-
-                <p class="muted">
-                    Your cybersecurity assistant is ready.
-                </p>
-
-                <label for="question">
-                    YOUR QUESTION
-                </label>
-
-                <input
-                    type="text"
-                    id="question"
-                    placeholder="How can I protect my website?"
-                >
-
-                <button
-                    class="action"
-                    onclick="askAssistant()"
-                >
-                    ASK ASSISTANT →
-                </button>
-
-                <div
-                    class="result"
-                    id="answer"
-                    aria-live="polite"
-                >
-                    Your security assistant is ready.
-                </div>
-
-            </div>
-
-        </section>
-
-
-
-        <!-- ================= SCAN HISTORY ================= -->
-
-        <section id="history" class="page">
-
-            <div class="page-heading">
-
-                <div>
-
-                    <span class="eyebrow">
-                        INTELLIGENCE / ACTIVITY LOGS
-                    </span>
-
-                    <h1>Scan History</h1>
-
-                    <p class="subtitle">
-                        Review previously recorded security analyses.
-                    </p>
-
-                </div>
-
-            </div>
-
-
-            <div class="panel">
-
-                <div class="panel-header">
-
-                    <div>
-
-                        <h2>Analysis Records</h2>
-
-                        <p>
-                            Your recorded security activities.
-                        </p>
-
-                    </div>
-
-                    <button
-                        class="action danger"
-                        onclick="clearHistory()"
-                    >
-                        CLEAR HISTORY
+                    <button class="active" data-page="overview">
+                        <span>◈</span> Overview
                     </button>
 
+                    <button data-page="website">
+                        <span>⌘</span> Website Security
+                    </button>
+
+                    <button data-page="phishing">
+                        <span>⌁</span> Phishing Detector
+                    </button>
+
+                    <button data-page="ip">
+                        <span>◎</span> IP Analyzer
+                    </button>
+
+                    <button data-page="passwordPage">
+                        <span>▣</span> Password Checker
+                    </button>
+
+                    <button data-page="subdomain">
+                        <span>⌕</span> Subdomain Discovery
+                    </button>
+
+                    <button data-page="assistant">
+                        <span>✧</span> AI Assistant
+                    </button>
+
+                    <button data-page="history">
+                        <span>◷</span> Scan History
+                    </button>
+
+                </nav>
+
+                <div class="sidebar-bottom">
+                    <span class="status-dot"></span>
+                    <span>Protected Session</span>
                 </div>
-
-                <div
-                    id="historyResult"
-                    aria-live="polite"
-                ></div>
-
-            </div>
-
-        </section>
+            </aside>
 
 
-        <!-- FOOTER -->
+            <!-- MAIN CONTENT -->
+            <main class="main-content">
 
-        <footer class="dashboard-footer">
+                <!-- OVERVIEW -->
+                <section id="overview" class="page active">
 
-            <div>
-                CYBER<span>NEX</span> 2.0
-            </div>
+                    <div class="page-heading">
+                        <div>
+                            <p class="eyebrow">CONTROL CENTER</p>
+                            <h1>Security Overview</h1>
+                            <p>Monitor your website security tools and recent activity.</p>
+                        </div>
 
-            <p>
-                SECURITY INTELLIGENCE PLATFORM
-            </p>
+                        <span class="live-badge">● LIVE DASHBOARD</span>
+                    </div>
 
-            <small>
-                Use only on systems you own or are authorized to test.
-            </small>
+                    <div class="welcome-panel">
+                        <div>
+                            <p class="eyebrow">CYBERNEX 2.0</p>
+                            <h2>Your Security Operations Center</h2>
+                            <p>
+                                Inspect TLS certificates, analyze suspicious URLs
+                                and review your security activity.
+                            </p>
+                            <button class="primary-button" data-goto="website">
+                                START WEBSITE INSPECTION →
+                            </button>
+                        </div>
 
-        </footer>
+                        <div class="welcome-symbol">⌘</div>
+                    </div>
+
+                    <div class="stats-grid">
+                        <article class="stat-card">
+                            <span class="stat-icon">◈</span>
+                            <p>Total Activities</p>
+                            <h2 id="total">0</h2>
+                            <small>Recorded in this browser</small>
+                        </article>
+
+                        <article class="stat-card">
+                            <span class="stat-icon">✓</span>
+                            <p>Authentication</p>
+                            <h2 class="stat-word">ACTIVE</h2>
+                            <small>Current session</small>
+                        </article>
+
+                        <article class="stat-card">
+                            <span class="stat-icon">⌁</span>
+                            <p>Security Tools</p>
+                            <h2>08</h2>
+                            <small>Available dashboard modules</small>
+                        </article>
+                    </div>
+
+                    <div class="panel">
+                        <div class="panel-heading">
+                            <div>
+                                <p class="eyebrow">ACTIVITY MONITOR</p>
+                                <h3>Recent Activity</h3>
+                            </div>
+                            <button class="text-button" data-goto="history">
+                                View history →
+                            </button>
+                        </div>
+
+                        <div id="recent" class="empty-state">
+                            No activity recorded yet.
+                        </div>
+                    </div>
+
+                </section>
 
 
-    </main>
+                <!-- WEBSITE SECURITY -->
+                <section id="website" class="page">
 
-</div>
+                    <div class="page-heading">
+                        <div>
+                            <p class="eyebrow">WEBSITE INTELLIGENCE</p>
+                            <h1>Website Security Inspector</h1>
+                            <p>Inspect public website TLS certificates.</p>
+                        </div>
+                    </div>
 
-</div><!-- JAVASCRIPT --><script src="script.js"></script></body>
+                    <div class="panel">
+                        <h3>SSL / TLS Certificate Analysis</h3>
+
+                        <p class="muted">
+                            Enter a public domain name, such as example.com.
+                            The backend connects to port 443 and validates its certificate.
+                        </p>
+
+                        <label for="domain">DOMAIN NAME</label>
+
+                        <div class="input-action">
+                            <input
+                                id="domain"
+                                type="text"
+                                placeholder="example.com"
+                                autocomplete="url"
+                            >
+
+                            <button id="websiteButton" class="primary-button">
+                                START SECURITY SCAN →
+                            </button>
+                        </div>
+
+                        <div id="websiteResult" class="result" aria-live="polite">
+                            Your TLS inspection report will appear here.
+                        </div>
+                    </div>
+
+                    <div class="panel">
+                        <h3>Quick Scan</h3>
+
+                        <div class="input-action">
+                            <input
+                                id="quick"
+                                type="text"
+                                placeholder="Enter domain or HTTPS URL"
+                            >
+
+                            <button id="quickButton" class="secondary-button">
+                                QUICK SCAN
+                            </button>
+                        </div>
+                    </div>
+
+                </section>
+
+
+                <!-- PHISHING DETECTOR -->
+                <section id="phishing" class="page">
+
+                    <div class="page-heading">
+                        <div>
+                            <p class="eyebrow">THREAT ANALYSIS</p>
+                            <h1>Phishing Detector</h1>
+                            <p>Check URLs for common suspicious characteristics.</p>
+                        </div>
+                    </div>
+
+                    <div class="panel">
+                        <h3>URL Risk Analysis</h3>
+
+                        <p class="muted">
+                            This is a local heuristic check, not a definitive
+                            malware or phishing verdict.
+                        </p>
+
+                        <label for="url">WEBSITE URL</label>
+
+                        <div class="input-action">
+                            <input
+                                id="url"
+                                type="url"
+                                placeholder="https://example.com"
+                            >
+
+                            <button id="phishingButton" class="primary-button">
+                                ANALYZE URL →
+                            </button>
+                        </div>
+
+                        <div id="phishingResult" class="result" aria-live="polite">
+                            URL analysis will appear here.
+                        </div>
+                    </div>
+
+                </section>
+
+
+                <!-- IP ANALYZER -->
+                <section id="ip" class="page">
+
+                    <div class="page-heading">
+                        <div>
+                            <p class="eyebrow">NETWORK INTELLIGENCE</p>
+                            <h1>IP Analyzer</h1>
+                            <p>Validate an IPv4 address format.</p>
+                        </div>
+                    </div>
+
+                    <div class="panel">
+                        <h3>IPv4 Address Validation</h3>
+
+                        <label for="ipAddress">IP ADDRESS</label>
+
+                        <div class="input-action">
+                            <input
+                                id="ipAddress"
+                                type="text"
+                                placeholder="8.8.8.8"
+                            >
+
+                            <button id="ipButton" class="primary-button">
+                                VALIDATE IP →
+                            </button>
+                        </div>
+
+                        <div id="ipResult" class="result" aria-live="polite">
+                            IP validation output will appear here.
+                        </div>
+
+                        <p class="notice">
+                            Geolocation, reputation and ownership lookup
+                            are not implemented in this version.
+                        </p>
+                    </div>
+
+                </section>
+
+
+                <!-- PASSWORD CHECKER -->
+                <section id="passwordPage" class="page">
+
+                    <div class="page-heading">
+                        <div>
+                            <p class="eyebrow">CREDENTIAL SECURITY</p>
+                            <h1>Password Strength Checker</h1>
+                            <p>Analyze password complexity locally.</p>
+                        </div>
+                    </div>
+
+                    <div class="panel">
+                        <h3>Password Analysis</h3>
+
+                        <label for="password">SAMPLE PASSWORD</label>
+
+                        <input
+                            id="password"
+                            type="password"
+                            placeholder="Enter a sample password"
+                            autocomplete="off"
+                        >
+
+                        <div class="strength-track">
+                            <div id="strengthBar" class="strength-bar"></div>
+                        </div>
+
+                        <h3 id="strengthText">Waiting for input</h3>
+
+                        <div id="passwordAdvice" class="result">
+                            Enter a sample password to begin.
+                        </div>
+
+                        <p class="notice">
+                            Passwords are analyzed in your browser and are
+                            not sent to the backend or saved in history.
+                            Do not enter a real password.
+                        </p>
+                    </div>
+
+                </section>
+
+
+                <!-- SUBDOMAIN -->
+                <section id="subdomain" class="page">
+
+                    <div class="page-heading">
+                        <div>
+                            <p class="eyebrow">DOMAIN INTELLIGENCE</p>
+                            <h1>Subdomain Discovery</h1>
+                            <p>Prepare a domain for authorized discovery.</p>
+                        </div>
+                    </div>
+
+                    <div class="panel">
+                        <h3>Domain Validation</h3>
+
+                        <label for="subdomainInput">PARENT DOMAIN</label>
+
+                        <div class="input-action">
+                            <input
+                                id="subdomainInput"
+                                type="text"
+                                placeholder="example.com"
+                            >
+
+                            <button id="subdomainButton" class="primary-button">
+                                CHECK DOMAIN
+                            </button>
+                        </div>
+
+                        <div id="subdomainResult" class="result" aria-live="polite">
+                            Domain validation output will appear here.
+                        </div>
+
+                        <p class="notice">
+                            Automated subdomain enumeration is not yet
+                            implemented in the backend.
+                        </p>
+                    </div>
+
+                </section>
+
+
+                <!-- AI ASSISTANT -->
+                <section id="assistant" class="page">
+
+                    <div class="page-heading">
+                        <div>
+                            <p class="eyebrow">SECURITY COPILOT</p>
+                            <h1>Cyber Assistant</h1>
+                            <p>Get basic cybersecurity explanations.</p>
+                        </div>
+                    </div>
+
+                    <div class="panel">
+                        <h3>Ask CYBERNEX</h3>
+
+                        <label for="question">YOUR QUESTION</label>
+
+                        <textarea
+                            id="question"
+                            rows="4"
+                            placeholder="Ask a cybersecurity question..."
+                        ></textarea>
+
+                        <button id="assistantButton" class="primary-button">
+                            GET ANSWER →
+                        </button>
+
+                        <div id="answer" class="result" aria-live="polite">
+                            Assistant responses will appear here.
+                        </div>
+
+                        <p class="notice">
+                            This version uses basic offline responses.
+                            It is not connected to an AI model.
+                        </p>
+                    </div>
+
+                </section>
+
+
+                <!-- HISTORY -->
+                <section id="history" class="page">
+
+                    <div class="page-heading">
+                        <div>
+                            <p class="eyebrow">ACTIVITY RECORDS</p>
+                            <h1>Scan History</h1>
+                            <p>Review activities stored in this browser.</p>
+                        </div>
+
+                        <button id="clearHistoryButton" class="danger-button">
+                            CLEAR HISTORY
+                        </button>
+                    </div>
+
+                    <div class="panel">
+                        <h3>Recent Records</h3>
+
+                        <div id="historyResult" class="result">
+                            No scan history available.
+                        </div>
+                    </div>
+
+                </section>
+
+                <footer class="footer">
+                    CYBERNEX 2.0 · SECURITY INTELLIGENCE PLATFORM
+                    <span>Use only on systems you are authorized to test.</span>
+                </footer>
+
+            </main>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
 </html>
