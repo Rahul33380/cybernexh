@@ -1,3 +1,5 @@
+
 fastapi
-uvicorn
-cryptograph
+uvicorn[standard]
+cryptography
+pydantic
